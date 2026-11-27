@@ -1,4 +1,4 @@
-20261119-204800-B7vNdbjh7w-SDL2DCompositing-InitializingMainLoopWebVersion-MAIN_MODULE
+20261112-204800-B7vNdbjh7w-SDL2DCompositing-InitializingMainLoopWebVersion-MAIN_MODULE
 対象: TinCLE 0.18 の GLSL_HERO と SDL の2D合成処理。
 観測: GLSL_HERO の SDL_RendererInfo は software（flags=13）でした。同じPCで40台を含む2.5Dの5場面を簡易計測したところ、描画と SDL_RenderPresent の時間は 2D_NORMAL で約25〜34 ms/フレーム、GLSL_HERO で約32〜46 ms/フレームでした。最終的なFPSや他の環境では未測定です。
 提案: 文書化された透過・共有コンテキストの挙動を維持しつつ、GLSL_HERO でハードウェア描画の2D重ね合わせ、またはGPUテクスチャの受け渡しAPIを提供してください。
