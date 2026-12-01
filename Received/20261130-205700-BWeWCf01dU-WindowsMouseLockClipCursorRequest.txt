@@ -1,0 +1,4 @@
+20261130-205700-BWeWCf01dU-WindowsMouseLockClipCursorRequest
+
+FPS モード等でカーソル非表示・ウィンドウ内ロックを行う際、Windows 10 環境では SDL_SetWindowGrab だけだと素早いマウス移動でカーソルがウィンドウ外へ抜けてしまうことがあります。
+TinCLE 側（tincle_set_mouse_capture 等）で Windows 向けに Win32 API の ClipCursor（最前面フォーカス中のみクライアント領域へ閉じ込め、フォーカス喪失・終了時に ClipCursor(NULL) で即時解除）まで連動していただけると、FPS 視点操作が安定してとても助かります。
