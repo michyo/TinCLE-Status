@@ -1,0 +1,7 @@
+20261203-185400-YnAQNTAbee-OpercremCrashesOnObjOutputWhenResourceListIsEmpty
+[Internal] OpercremCrashesOnObjOutputWhenResourceListIsEmpty
+2026-12-03 / TinCLE 0.20 opercrem（Linux対応の検証中に発見した既存バグ）
+
+現象：認識できる文が1つも無い入力ファイル（リソースリストが空）に対して .obj / .o 出力を指定すると、write_coff_file で落ちる（segfault）。 .res 出力では空のリソースとして正常に終了する。
+再現：ICON / MANIFEST / RCDATA / RAWDATA / VERSION のいずれの文も含まない入力で `opercrem in.rc -o out.obj -m64` を実行。
+備考：プラットフォーム共通のコードのため Windows 版でも同じ挙動のはず。他の変更を入れたくないため修正は当面見送り（2026-12-03 みっちょ判断）。
