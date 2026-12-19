@@ -1,0 +1,8 @@
+20261219-114100-Sx3R4yJJU1-IcondomPerSizeArtworkRequest
+[Bluesky] IcondomPerSizeArtworkRequest
+2026-12-19 / TinCLE icondom（Blueskyで挙がった生の声）
+
+要望：icondomで、アイコンサイズごとに別アートワークを指定できるようにしてほしい。特に16x16は小さいため、タイトルバー用に簡略化した版を用意したい、という声（Axialisさん、2026-11-22）。
+出典：https://bsky.app/profile/tincle.bsky.social/post/3n2s4czgkcd2t
+現状：icondomは1枚の画像を16/32/48/256へ自動縮小して詰める方式で、サイズ別指定は無い。
+備考：みっちょ自身も必要だと考えている機能。時期は他との兼ね合いで保証できないが、要望に挙がったものとして一定の優先度を持たせ、忘れず認識しておくための登録。Blueskyでは正直ベースでその旨を返信済み（2026-12-19）。
