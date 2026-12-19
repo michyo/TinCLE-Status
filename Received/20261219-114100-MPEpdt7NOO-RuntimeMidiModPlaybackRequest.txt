@@ -1,0 +1,8 @@
+20261219-114100-MPEpdt7NOO-RuntimeMidiModPlaybackRequest
+[Bluesky] RuntimeMidiModPlaybackRequest
+2026-12-19 / TinCLE 音楽再生（Blueskyで挙がった生の声）
+
+要望：再生中にテンポ変更やチャンネル単位のミュートができるようにしてほしい。探索→戦闘のような場面切り替え（アダプティブミュージック）に使いたい、という声（TWKさん、2026-11-27）。
+出典：https://bsky.app/profile/tincle.bsky.social/post/3n3cur4hfam27
+現状：pisstrakはMMLを事前にWAV/OGGへレンダリングする方式で、ゲーム側からはトラックが見えず一括された音声になっている。MIDIもMODもランタイム再生は非対応。
+備考：みっちょ自身も必要だと考えており検討には挙がっている。時期は他との兼ね合いで保証できないが、要望に挙がったものとして一定の優先度を持たせ、忘れず認識しておくための登録。Blueskyでは正直ベースでその旨を返信済み（2026-12-19）。
