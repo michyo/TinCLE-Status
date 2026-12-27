@@ -1,0 +1,41 @@
+20261227-115302-SbPM43prXj-MomichiSandboxExitC0000409
+> 対象  TinCLE 64bit / monblanc v0.20 / momichi.exe
+> 環境  Windows 10.0.26300.0 x64、PowerShell、Codex の制限付き実行環境（workspace-write）
+>
+> 症状
+> 複数のCファイルを使ったビルドで、monblanc が次の1行を出して終了し、EXEが生成されませんでした。
+> ERROR: Compilation failed (momichi returned -1073740791).
+> 終了コードは -1073740791（0xC0000409）。停止位置やソース行を示す診断は出ていません。
+>
+> 最小再現
+> ヘッダーを使わず、次の1行だけを probe.c に保存します。
+> int main(void) { return 0; }
+>
+> 同じPC、同じ実行ファイル、同じソースと引数で、制限の有無を変えて比較しました。
+> 下記の .tincle は書き込み可能な作業フォルダ内の相対ディレクトリです。
+>
+> 1. monblanc.exe .tincle\probe.exe .tincle\probe.c
+> 2. momichi.exe --subsystem=windows -o .tincle\direct.exe .tincle\probe.c
+> 3. momichi.exe -E .tincle\probe.c
+>
+> 制限付き実行
+> 1、2、3 のいずれも -1073740791 で終了。1、2 はEXEが生成されず、3 はトークン出力なし。
+> 同じ環境で momichi.exe --help は使用方法を表示できました。
+>
+> 制限外の通常実行
+> 1、2、3 とも終了コード0。1、2 はそれぞれ1,536バイトのEXEが生成され、3 は次を出力しました。
+> int main ( void ) { return 0 ; }
+> 元の複数ファイルのビルドも、同じ monblanc コマンドで成功しました。
+>
+> 補足
+> 制限付き環境で代替の tinclec.exe も試しましたが、Windows の「システム DLL の無効な再配置」で起動できませんでした。ゲーム本体の最終ビルドには monblanc と momichi を使用しました。
+> 今回の比較では、momichi 単独かつ -E だけでも同じ終了コードになるところまで確認しました。原因は未特定です。制限環境とツールのどちらに起因するかは断定できません。
+>
+> 改善のお願い
+> 入力ファイルを開く前後、前処理の開始と終了など、最後に到達した段階を標準エラーに出力し即時フラッシュできる診断オプションを希望します。monblanc では子プロセスの終了コードを10進と16進で併記し、通常のコンパイルエラーと異常終了を区別できると、環境差の切り分けに役立ちます。
+>
+> 検証した実行ファイルの SHA-256
+> monblanc.exe  16ABCC74522CF2B638939960B45AC4E29B35AD4F0E5398B4406A403C09927EAC
+> momichi.exe   AF605E85C75FA2DD090D8F09E69908A273FD5F544D03A1C628F515433AC7ED31
+>
+>
