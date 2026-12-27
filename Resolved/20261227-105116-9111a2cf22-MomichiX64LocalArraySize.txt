@@ -1,0 +1,61 @@
+20261227-105116-9111a2cf22-MomichiX64LocalArraySize
+> 【不具合】momichi x64 で要素数を省略したローカル配列の初期化により異常終了
+>
+> 【対象】
+> Windows x64 / TinCLE tc021b01 / monblanc 0.20 / momichi.exe (365056 bytes)
+> momichi.exe SHA-256 47B150CBF99ECDB5FFB75E93190B6D7584A7776C7B9FC65305C388B78CF19687
+>
+> 【現象】
+> 自動記憶域期間のポインタ配列で要素数を省略すると、下記の C99 コードは
+> ビルドに成功しますが、実行時にアクセス違反 (0xC0000005) が発生します。
+> momichi 単体と monblanc 経由で再現しました。外部ライブラリや描画処理は不要です。
+>
+> 【最小再現コード】repro.c
+> static int check(void)
+> {
+>     const char *attrs[] = {"position", "normal", "uv", "color", "joint"};
+>     int i, total = 0;
+>     for (i = 0; i < 5; ++i)
+>         total += attrs[i][0];
+>     return total;
+> }
+>
+> int main(void)
+> {
+>     return check() == 544 ? 0 : 1;
+> }
+>
+> 【再現手順】PowerShell
+> 1. 上記を repro.c として保存し、次のコマンドを実行します。
+> .\momichi.exe --subsystem=console -o repro.exe repro.c
+> .\repro.exe
+> $LASTEXITCODE
+>
+> 2. monblanc での確認には、int main(void) の行だけを次の行に置き換え、
+>    repro_win.c として保存します。
+> int WinMain(void *instance, void *previous, char *cmd, int show)
+>
+> .\monblanc.exe repro_win.exe repro_win.c
+> (Start-Process -FilePath .\repro_win.exe -WindowStyle Hidden -Wait -PassThru).ExitCode
+>
+> 【期待値と実測結果】
+> 各文字列の先頭文字の合計は 544 で、期待する終了コードは 0 です。
+> 全条件でビルドに成功し、各実行ファイルを 3 回ずつ起動しました。
+>
+> 配列の宣言                   momichi 直接          monblanc 経由
+> const char *attrs[]          3/3 回 0xC0000005     3/3 回 0xC0000005
+> const char *attrs[5]         3/3 回 0              3/3 回 0
+> static const char *attrs[]   3/3 回 0              3/3 回 0
+>
+> 【生成コードの比較】
+> console 版の check では、要素数省略時に配列の先頭がフレーム基準から
+> 8 バイト手前に配置されます。初期化ではポインタ 5 個分の 40 バイトが
+> 書き込まれ、関数の復帰に必要な領域まで上書きします。
+> [5] と明示した場合は 40 バイト手前に配置され、初期化が配列内に収まります。
+>
+> 【回避策と修正提案】
+> 現状は要素数を明示すると自動記憶域期間を維持したまま回避できます。
+> 初期化子から要素数を確定した後、そのサイズでローカル配列の領域と位置を
+> 決定しているかご確認ください。上記 3 条件を回帰テストに追加することを提案します。
+>
+>
