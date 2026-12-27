@@ -1,38 +1,38 @@
 20261227-121426-d4cdf6d48f-MomichiStaticSymbolCollision
-> 【対象】momichi.exe 更新版（Windows x64、OS ビルド 26300）
-> 386560 バイト、SHA-256 06652C14134E159E3821411E0F488A527CA4D1AA6AFEEC7A79F9D19DD5C9A033
+【対象】momichi.exe 更新版（Windows x64、OS ビルド 26300）
+386560 バイト、SHA-256 06652C14134E159E3821411E0F488A527CA4D1AA6AFEEC7A79F9D19DD5C9A033
 >
-> 【症状】
-> 別々の C ファイルで、ファイルスコープの static 変数と static 関数に同じ名前を使うと、コンパイルは終了コード 0 で成功しますが、生成した EXE が実行時にアクセス違反で停止します。
-> 制限環境と通常環境の両方で再現しました。TinCLE や SDL の呼び出しは不要です。
+【症状】
+別々の C ファイルで、ファイルスコープの static 変数と static 関数に同じ名前を使うと、コンパイルは終了コード 0 で成功しますが、生成した EXE が実行時にアクセス違反で停止します。
+制限環境と通常環境の両方で再現しました。TinCLE や SDL の呼び出しは不要です。
 >
-> 【最小再現コード】
-> scope_a.c
-> static int meter;
-> int other(void);
-> int main(void) {
->     meter = 7;
->     return meter + other() == 10 ? 0 : 1;
-> }
+【最小再現コード】
+scope_a.c
+static int meter;
+int other(void);
+int main(void) {
+    meter = 7;
+    return meter + other() == 10 ? 0 : 1;
+}
 >
-> scope_b.c
-> static int meter(void) { return 3; }
-> int other(void) { return meter(); }
+scope_b.c
+static int meter(void) { return 3; }
+int other(void) { return meter(); }
 >
-> 【再現手順】PowerShell で以下を実行
-> .\momichi.exe --subsystem=console -o scope.exe scope_a.c scope_b.c
-> $LASTEXITCODE
-> .\scope.exe
-> $LASTEXITCODE
+【再現手順】PowerShell で以下を実行
+.\momichi.exe --subsystem=console -o scope.exe scope_a.c scope_b.c
+$LASTEXITCODE
+.\scope.exe
+$LASTEXITCODE
 >
-> 【期待値】ビルド 0、実行 0。各ファイルの meter は内部リンケージを持つ独立した識別子で、計算結果は 10 です。
-> 【実測値】ビルド 0、実行 -1073741819（0xC0000005）。
-> 【対照実験・回避策】scope_b.c の関数定義と呼び出しの meter だけを read_meter に変更すると、同じ手順でビルド 0、実行 0 になります。
+【期待値】ビルド 0、実行 0。各ファイルの meter は内部リンケージを持つ独立した識別子で、計算結果は 10 です。
+【実測値】ビルド 0、実行 -1073741819（0xC0000005）。
+【対照実験・回避策】scope_b.c の関数定義と呼び出しの meter だけを read_meter に変更すると、同じ手順でビルド 0、実行 0 になります。
 >
-> 【確認のお願い】
-> 内部リンケージを持つシンボルについて、翻訳単位ごとに変数と関数の参照先が独立して解決されているかご確認ください。上記の 2 ファイルを実行結果まで確認する回帰テストに追加していただけると助かります。
+【確認のお願い】
+内部リンケージを持つシンボルについて、翻訳単位ごとに変数と関数の参照先が独立して解決されているかご確認ください。上記の 2 ファイルを実行結果まで確認する回帰テストに追加していただけると助かります。
 >
-> 【以前の報告との区別】
-> 更新前に制限環境で発生したコンパイラ自体の異常終了（-1073740791）は、更新後の最小ソースの前処理とビルドでは再現していません。今回停止するのは生成された EXE です。
+【以前の報告との区別】
+更新前に制限環境で発生したコンパイラ自体の異常終了（-1073740791）は、更新後の最小ソースの前処理とビルドでは再現していません。今回停止するのは生成された EXE です。
 >
 >
