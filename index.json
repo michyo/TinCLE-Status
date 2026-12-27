@@ -167,6 +167,30 @@
       "status": "Resolved",
       "title": "DirectSDL_RendererDrawingFromAStateDrawCallback",
       "url": "Resolved/20261112-172200-zVC11kImOm-DirectSDL_RendererDrawingFromAStateDrawCallback.txt"
+    },
+    {
+      "id": "9111a2cf22",
+      "date": "20261227",
+      "time": "105116",
+      "status": "Resolved",
+      "title": "MomichiX64LocalArraySize",
+      "url": "Resolved/20261227-105116-9111a2cf22-MomichiX64LocalArraySize.txt"
+    },
+    {
+      "id": "SbPM43prXj",
+      "date": "20261227",
+      "time": "115302",
+      "status": "Resolved",
+      "title": "MomichiSandboxExitC0000409",
+      "url": "Resolved/20261227-115302-SbPM43prXj-MomichiSandboxExitC0000409.txt"
+    },
+    {
+      "id": "d4cdf6d48f",
+      "date": "20261227",
+      "time": "121426",
+      "status": "Resolved",
+      "title": "MomichiStaticSymbolCollision",
+      "url": "Resolved/20261227-121426-d4cdf6d48f-MomichiStaticSymbolCollision.txt"
     }
   ]
 }

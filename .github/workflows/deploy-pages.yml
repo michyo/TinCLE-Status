@@ -21,6 +21,9 @@ jobs:
       # ここでファイルを移動したりする処理を書くこともできるよ！
       # 今回はリポジトリのルートにあるMDを全部そのまま公開する想定！
 
+      - name: Regenerate index from Received/Resolved
+        run: python3 gen_index.py
+
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
