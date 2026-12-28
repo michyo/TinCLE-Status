@@ -1,0 +1,37 @@
+20261227-204600-TsfRcAfRu6-MultiplePadSelectionRequest
+【改善要望】複数のパッドが接続された環境で、操作に使う1台を選びたい
+
+Windows x64 / TinCLE tc021b01 / SDL2 2.32.10 / momichi x64
+tincle.dll 243200 bytes
+SHA-256 2D71E7B7D3A0D493E0B60A5E6658AAF7DEFA92DFE4026C7AD6CB8B0E030D627B
+
+1人用ゲームで1台目を接続したまま2台目だけで操作したい場合、
+tincle_pad_pressed と tincle_pad_axis_x では2台目の入力を取得できませんでした。
+1台対応という仕様の可能性があるため、機器の選択機能の要望として報告します。
+
+再現手順
+1. Windows版の TINCLE_MODE_2D_NORMAL で、物理デバイスを無効化したテストプロセスを起動。
+   SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER, 6, 21, 0) で
+   2台を作り、SDL_JoystickOpen で開きます。両方とも SDL_IsGameController は1です。
+2. 1台ずつ、Aボタンを押し、左スティックのX軸に +24576 を設定します。
+   SDL_JoystickSetVirtualButton(pad, SDL_CONTROLLER_BUTTON_A, 1)
+   SDL_JoystickSetVirtualAxis(pad, 0, 24576)
+   もう1台は無入力にし、各操作の間には両方を中立に戻します。
+3. 操作から9更新後に、同じフレームで以下の値を読みます。
+   SDL_JoystickGetButton(pad, 0) と SDL_JoystickGetAxis(pad, 0)
+   tincle_pad_pressed(SDL_CONTROLLER_BUTTON_A) と tincle_pad_axis_x()
+
+実測値（Aボタン、左スティックX）
+操作した機器         SDLの値          TinCLEの値
+1台目だけ            1, 24576         1, 0.7500
+2台目だけ            1, 24576         0, 0.0000
+再度1台目だけ        1, 24576         1, 0.7500
+両方とも無入力       0, 0             0, 0.0000
+
+tincle_start の前に2台を接続した場合と、起動後の更新処理で2台を接続した場合の
+両方で同じ結果でした。ゲーム本体から独立した試験で、SDL仮想パッドのみで確認しています。
+
+希望する動作
+従来の既定値を維持したまま、接続機器を列挙し、使用する機器を選択できると助かります。
+接続解除と再接続の際にどの機器が選ばれるかも、APIの説明に記載をお願いします。
+現在はゲーム側で SDL_GameControllerOpen により個別に開き、ボタンと軸を取得して対応しています。
