@@ -1,0 +1,18 @@
+20261227-225700-3FI6oE3Mfl-WipeeZipTimestampNotSet
+TinCLE wipee 0.20 で作成した標準ZIPの日時が未設定になる件
+
+Windows 64bitで、PLiCy用HTML5ゲームの配布ZIPを作成した際に確認しました。
+実行例　wipee.exe Amber_Skybell_PLiCy.zip publish
+対象は index.html、index.js、index.wasm、index.data、skybell.js、skybell.css の6ファイルです。
+
+ZIP作成は成功し、展開した内容も原本と一致します。ただしPythonのzipfileで各ZipInfo.date_timeを調べると、
+全件が (1980, 0, 0, 0, 0, 0) です。.NETのZipFile.ExtractToDirectoryで展開すると、
+新旧ビルドともにindex.htmlの最終更新日時が1980年1月1日になります。
+
+ローカルのPython SimpleHTTPRequestHandlerで同一URLの配信内容を旧版から新版に差し替え、
+同じChromeプロファイルで再起動しました。更新日時による再検証で旧版が再利用され、
+追加したオプションが表示されませんでした。PLiCy本番環境での再現は未確認です。
+
+ゲーム側では、圧縮後にZIP内の各LastWriteTimeを元ファイルの更新日時に合わせ、
+JSやWASMなどの参照URLに内容に応じた版番号を付けて対処しました。
+wipeeで元ファイルの更新日時をZIPの有効なDOS日時として記録できると助かります。
