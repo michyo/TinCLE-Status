@@ -1,0 +1,9 @@
+20261229-003238-3de258502b-EditorLicenseAndBitmapFont
+対象  TinCLE 0.20 の配布規約と自動パック
+1. CREDITS.txt のランタイム再配布対象が video games / game application と記載されています。
+   ゲーム以外の制作ツール（例 3Dモデルエディター）も一般に許可する意図なら、Windows版とWeb版を
+   含めて許諾範囲を明記していただけると助かります。
+2. emcass による通常のWebビルドで index.data を調べたところ、cursor.png、font.ttf に続いて
+   font_p0.png がそのまま含まれていました。アプリ側で参照しているフォントは font.ttf のみです。
+   CREDITS.txt の Components Authorized for Embedding には font_p0.png が見当たりません。
+   自動収集対象と組込許可一覧の整合、またはビットマップフォント使用時の配布条件をご確認ください。
