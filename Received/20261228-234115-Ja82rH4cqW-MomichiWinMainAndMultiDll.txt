@@ -1,0 +1,18 @@
+20261228-234115-Ja82rH4cqW-MomichiWinMainAndMultiDll
+対象  TinCLE 0.20 / Windows 64bit / monblanc・momichi
+
+1. Windows サブシステムで WinMain のコマンドライン引数が空になる
+再現  monblanc.exe cmd_test.exe cmd_test.c vtrushka.dll でビルドし cmd_test.exe --test で起動。
+WinMain の第3引数 LPSTR を出力し、同時に strstr(GetCommandLineA(),"--test") を検査した。
+結果  LPSTR は空文字列で、GetCommandLineA には --test があった。vtrushka_get_version は 0.20。
+回避  現在は GetCommandLineA から判定している。
+提案  実行ファイル名と直後の空白を除いた引数列を WinMain に渡してほしい。引用符付きのパスもテストしてほしい。
+
+2. アドオン2本を指定するとビルド成功後に起動失敗
+再現  同じテストに gatochoc.h を追加し、vtrushka_get_version() と gatochoc_get_context() を両方参照する。
+monblanc.exe both_test.exe both_test.c gatochoc.dll vtrushka.dll
+結果  ビルドは成功。DLL 検索パスに同梱 DLL のあるディレクトリを含めて起動したが、終了コードは
+0xC0000139（-1073741511、エントリポイントが見つからない）。WinMain 冒頭のファイル出力まで到達しなかった。
+回避  vtrushka.dll 単独でリンクして GUI は SDL で描画。
+提案  複数の -l 指定でインポート先の DLL 名と関数名が正しく対応するか検査し、起動試験を追加してほしい。
+原因箇所は未特定。

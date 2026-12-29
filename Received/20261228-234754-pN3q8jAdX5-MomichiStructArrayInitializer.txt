@@ -1,0 +1,41 @@
+20261228-234754-pN3q8jAdX5-MomichiStructArrayInitializer
+対象  TinCLE 0.20 / Windows 64bit / monblanc・momichi
+現象  構造体を返す関数を自動配列の初期化子に並べると値が壊れる。
+再現  monblanc.exe aggregate_test.exe aggregate_test.c で下記の関数を使用。
+typedef struct { float x,y,z; } Vec3;
+Vec3 vec(float x,float y,float z){ Vec3 v={x,y,z}; return v; }
+WinMain 内で Vec3 p[3]={vec(1,2,3),vec(4,5,6),vec(7,8,9)}; を宣言し各要素を出力。
+期待値は順に 1,2,3 / 4,5,6 / 7,8,9。実測は先頭が極端に大きい負値、2番目以降がゼロ。
+同じ場所で float の配列の初期化は正常。コンパイルは成功扱いで、描画時に座標が壊れた。
+回避  Vec3 p[3]; p[0]=vec(1,2,3); のように個別代入し、欠落していた形状が表示されることを確認。
+提案  ローカル配列の集成体初期化で、各関数の返却領域全体を要素サイズ分コピーする処理を確認してほしい。
+
+対象  vtrushka 0.20 / Windows 64bit / VRML 2.0
+現象  IndexedFaceSet の color Color と colorPerVertex TRUE に頂点色を渡しても単色になる。
+再現  CCW の三角形に赤・緑・青を1頂点ずつ設定し、colorIndex の省略と明示の両方で比較。
+appearance なしでは灰色、diffuseColor 1 1 1 では白、diffuseColor 0.7 0.3 0.6 では一様な紫。
+diffuseColor 0 0 0 と emissiveColor 0.2 0.7 0.4 の組み合わせでは黒。読込自体は成功する。
+回避  近い色ごとに Shape を分け、Material.diffuseColor に代表色を入れている。
+提案  Color ノードから取得した頂点色を SDL_Vertex.color に反映し、色付き三角形で回帰テストしてほしい。
+
+対象  momichi 同梱ヘッダ / stb_image.h
+現象  STBI_ONLY_PNG、STB_IMAGE_STATIC、STB_IMAGE_IMPLEMENTATION を定義して同梱の stb_image.h を
+インクルードすると、Win64 で emmintrin.h が見つからずビルドが止まる。
+回避  STBI_NO_SIMD を追加して成功。サンプルまたはビルド手引きに追記してほしい。
+
+対象  Web 版 TinCLE 0.20 / tincle_start と Emscripten の初期化順
+再現  emcass で TINCLE_MODE_2D_NORMAL のアプリを 1280x720、vtrushka.wasm 付きでビルドして
+HTTP で開いた。アプリ側は tincle_start に初期化関数を渡し、Emscripten のループ API は直接呼んでいない。
+結果  起動時のコンソールに次のエラーと unwind の表示あり。
+emscripten_set_main_loop_timing: Cannot set timing mode for main loop since a main loop does not exist! Call emscripten_set_main_loop first to set one up.
+その後も描画、モデル編集、保存と読込、GLB 書出、WRL 再読込は可能。タイミング設定の適用成否は未確認。
+提案  ループ登録後にタイミングを設定しているか、エンジンと生成ランタイムの呼出順を確認してほしい。
+
+同じ環境で先に記録した Win64 の再現条件（重複時は統合をお願いします）
+・monblanc.exe cmd_test.exe cmd_test.c vtrushka.dll でビルドして cmd_test.exe --test を実行。
+  WinMain の第3引数は空文字列だが GetCommandLineA には --test あり。vtrushka_get_version は 0.20。
+  代用は GetCommandLineA。実行名と区切りを除いた引数を WinMain に渡してほしい。
+・monblanc.exe both_test.exe both_test.c gatochoc.dll vtrushka.dll で両 DLL を指定し、
+  vtrushka_get_version と gatochoc_get_context の両方を参照。ビルド成功後、同梱 DLL を検索できる
+  状態で起動しても WinMain 冒頭のファイル出力に到達せず終了コード 0xC0000139（-1073741511）。
+  vtrushka.dll 単独で回避。複数 -l 時にインポート先 DLL と関数の対応を検証してほしい。原因箇所は未特定。
