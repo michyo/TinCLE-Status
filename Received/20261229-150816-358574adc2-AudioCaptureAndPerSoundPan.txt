@@ -1,0 +1,32 @@
+20261229-150816-358574adc2-AudioCaptureAndPerSoundPan
+TinCLE 音声APIの改善提案
+
+対象　TinCLE Core の tincle.h にある音楽・効果音API
+確認範囲　同梱の公開ヘッダーと仕様書を確認した。以下は機能追加の提案であり、コンパイラや実行環境の不具合報告ではない。
+
+1. ゲームの最終出力を録音できるようにする
+
+プレイ動画の収録では、BGM、効果音、アドオン音源をゲーム内の音量バランスのまま保存したい。現行の TinCLE_AudioMixCallback は呼び出し前にゼロクリアされたバッファにアドオンの音を書き込む仕様で、最終出力を読み取る用途には使えない。
+
+提案　既存の音源追加処理と併用できる読み取り専用コールバックを追加する。
+
+typedef void (*TinCLE_PostMixCallback)(
+    const int16_t* stereo_pcm, int num_frames, int sample_rate,
+    uint64_t first_frame, void* userdata);
+void tincle_set_post_mix_callback(TinCLE_PostMixCallback cb, void* userdata);
+
+マスター音量適用後の左右交互のPCMを渡す。first_frame は登録からの累積音声フレーム番号とし、映像と同期できるようにする。NULL で解除する。バッファは呼び出し中のみ有効とし、録音側でリングバッファへコピーして、ファイル書き込みは音声スレッドの外で行う。
+
+確認例　BGMと効果音を同時再生し、途中でBGMだけを消す。録音にもその切り替えが反映され、マスター音量をゼロにした区間は無音になる。
+
+2. 同じ効果音を再生ごとに異なる位置と音量で鳴らす
+
+tincle_play_sound(int se_id) は音源IDだけを受け取る。左右で同時に発生する打撃音の方向や距離を個別に表現するには、再生ごとの指定が必要になる。
+
+提案　既存の関数を維持し、次の関数を追加する。
+
+void tincle_play_sound_ex(int se_id, float gain, float pan);
+
+gain は 0～1 の倍率、pan は -1 が左端、0 が中央、+1 が右端。設定はその再生だけに適用し、効果音全体とマスターの音量設定も反映する。従来の呼び出しと gain=1、pan=0 の出力を一致させる。
+
+確認例　同じモノラル音源を左端と右端で重ねて鳴らす。後から鳴らした音の設定で、先に鳴っている音の位置や音量が変わらないことを確認する。
