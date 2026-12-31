@@ -1,0 +1,74 @@
+20261230-222200-CyyyIR6rrZ-ShaderSendTextureBlackScreen
+TinCLE Engine Feedback (udanrica)
+==================================
+
+Scope
+-----
+- Target: tincle_core, TinCLE v0.20 "Peso", 64-bit builds
+  (win64 and lnx64, tinclec + TCC)
+- Area: tincle_shader_send_texture() in TINCLE_MODE_GLSL_HERO
+
+Observed Limitation / Issue
+---------------------------
+Calling tincle_shader_send_texture() for a shader that actually
+declares the sampler2D uniform leaves the whole window black,
+including HUD text drawn by the draw callback. The process keeps
+running; only presentation is black.
+
+Minimal reproduction pattern (single state, 540x960,
+TINCLE_MODE_GLSL_HERO):
+
+  // game_load: tincle_load_font, tincle_load_image("src.png"),
+  //            tincle_load_shader("lexer.glsl")
+  //            (lexer.glsl declares: uniform sampler2D u_src;)
+  // update:
+  tincle_shader_poll_async();
+  if (!on && tincle_shader_is_ready(id)) {
+      tincle_set_shader(id); on = 1;
+  }
+  if (on) {
+      tincle_shader_use(id);
+      tincle_shader_send_float(id, "u_phase", 2.0f);
+      tincle_shader_send_texture(id, "u_src", img_id, 2); // -> black
+  }
+  // draw: tincle_clear({0,0,0,0}) + tincle_draw_text_center(...)
+
+Verified behavior matrix (2026-12-30, Mesa llvmpipe software GL;
+Linux lnx64 native and win64 under Wine, same results):
+
+- Gradient shader (no sampler) + HUD text: renders fine.
+- Gradient shader (no sampler) + send_texture calls: renders fine.
+- Sampler shader, no send_texture: renders (background/tiles
+  visible, texture reads as black, HUD visible).
+- Sampler shader + send_texture, unit 2/3: whole window black.
+- Sampler shader + send_texture, unit 0/1: whole window black.
+- Sampler shader + send_texture for only one of two samplers:
+  whole window black.
+
+Notes / caveats
+---------------
+- Not yet tested on a real Windows machine with a hardware GPU;
+  both test environments above use llvmpipe. It may be specific
+  to software GL, but the failure mode (entire window including
+  HUD) suggests the hybrid composite state is disturbed, e.g.
+  the active texture unit or program binding is not restored
+  after binding the SDL_Texture.
+- Shader itself passes pisschk (Desktop and Web/GLES2 modes) and
+  renders correctly on Web (real phone) and natively with the
+  workaround below.
+
+Workaround that works everywhere (Web / Linux / Windows):
+upload and bind the data textures with raw GL on texture units
+2/3 and set the sampler uniforms on the current program
+(glGetIntegerv(GL_CURRENT_PROGRAM) after tincle_shader_use),
+restoring GL_TEXTURE0 as the active unit afterwards. GL entry
+points obtained via SDL_GL_GetProcAddress, so no extra link
+library is needed under TCC.
+
+Request
+-------
+Please check tincle_shader_send_texture()'s GL state handling
+(active unit / program / binding restore) in the hybrid
+renderer, or document the required calling conditions if the
+current behavior is by design.
+
